@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { unsavedWoundProbability, 
   expectedUnsavedWounds, expectedDamage, 
-  unsavedWoundDistribution, attacksNeededToKill } from "../src/engine/attack";
+  unsavedWoundDistribution, attacksNeededToKill,
+  killProbability } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -90,4 +91,22 @@ describe("attacksNeededToKill", () => {
       expect(result).toBe(expected);
     },
   );
+});
+
+describe("killProbability", () => {
+  const single = { ...target, models: 1, wounds: 1, woundsRemaining: 1 };
+  const twoAttacks = { ...weapon, attacks: 2 };
+
+  it.each([
+    { models: 1, expected: 11 / 36 },
+    { models: 2, expected: 1 / 36 },
+    { models: 3, expected: 0 },
+  ])("2 attacks against $models one-wound models", ({ models, expected }) => {
+    expect(killProbability(twoAttacks, { ...single, models })).toBeCloseTo(expected);
+  });
+
+  it("accounts for wasted damage", () => {
+    const unit = { ...target, models: 2, wounds: 3, woundsRemaining: 3 };
+    expect(killProbability({ ...weapon, damage: 2 }, unit)).toBeCloseTo(0.0697, 4);
+  });
 });

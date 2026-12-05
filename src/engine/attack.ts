@@ -75,3 +75,21 @@ export function attacksNeededToKill(weapon: Weapon, target: Target): number {
     + (target.models - 1) 
     * Math.ceil(target.wounds / weapon.damage)
 }
+
+/**
+ * Determines the chances of wiping out the target unit.
+ * It does not account for FNP.
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns A probability between 0 and 1 of destroying the target unit.
+ */
+export function killProbability(weapon: Weapon, target:Target): number {
+    let killingProbability = 0;
+    const attacksNeeded = attacksNeededToKill(weapon, target);
+    const woundDistribution = unsavedWoundDistribution(weapon, target).slice(attacksNeeded);
+    for (let k = 0; k < woundDistribution.length; k++) {
+        killingProbability += woundDistribution[k];
+    }
+    return killingProbability;
+}
