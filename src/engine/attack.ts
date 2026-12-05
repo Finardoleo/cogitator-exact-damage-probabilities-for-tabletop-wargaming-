@@ -11,7 +11,8 @@ import type { Weapon, Target } from "./types";
 export function unsavedWoundProbability(weapon: Weapon, target: Target): number {
     const hit = hitOrWoundProbability(weapon.skill);
     const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
-    const failedSave = 1 - saveProbability(target.save, weapon.ap);
+    let failedSave = 1 - saveProbability(target.save, weapon.ap);
+    if(target.invulnerable !== undefined) failedSave = Math.min(failedSave, 1 - saveProbability(target.invulnerable, 0));
     return hit * wound * failedSave;
 }
 

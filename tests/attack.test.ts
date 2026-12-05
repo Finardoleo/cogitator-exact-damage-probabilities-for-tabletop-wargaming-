@@ -21,6 +21,16 @@ describe("unsavedWoundProbability", () => {
     const result = unsavedWoundProbability({ ...weapon, ap: 2 }, { ...target, save: 5 });
     expect(result).toBeCloseTo(1 / 3);
   });
+
+  it("uses the invulnerable save when it is better", () => {
+  const result = unsavedWoundProbability({ ...weapon, ap: 3 }, { ...target, invulnerable: 4 });
+  expect(result).toBeCloseTo(1 / 6);
+  });
+
+  it("keeps the armour save when it is better", () => {
+    const result = unsavedWoundProbability({ ...weapon, ap: 0 }, { ...target, invulnerable: 5 });
+    expect(result).toBeCloseTo(1 / 9);
+  });
 });
 
 describe("expectedUnsavedWounds", () => {
