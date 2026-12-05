@@ -1,4 +1,4 @@
-import { expectedUnsavedWounds, expectedDamage } from "./engine/attack";
+import { expectedUnsavedWounds, expectedDamage, killProbability } from "./engine/attack";
 import type { Weapon, Target } from "./engine/types";
 
 function getInput(id: string): HTMLInputElement {
@@ -58,5 +58,6 @@ form.addEventListener("submit", (event) => {
 
   const averageAttacks = expectedUnsavedWounds(weapon, target);
   const averageDamage = expectedDamage(weapon, target);
-  result.textContent = `Attacks: ${averageAttacks.toFixed(2)} | Damage: ${averageDamage.toFixed(2)}`;
+  const chanceToKill = killProbability(weapon, target);
+  result.textContent = `Attacks: ${averageAttacks.toFixed(2)} | Damage: ${averageDamage.toFixed(2)} | Chance to kill: ${chanceToKill.toFixed(2)}`;
 });
