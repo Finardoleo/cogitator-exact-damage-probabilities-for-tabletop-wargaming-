@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hitOrWoundProbability } from "../src/engine/rules";
+import { hitOrWoundProbability, saveProbability } from "../src/engine/rules";
 
 describe("hitOrWoundProbability", () => {
   it.each([
@@ -18,5 +18,18 @@ describe("hitOrWoundProbability", () => {
 
   it("always succeeds on a roll of 6", () => {
     expect(hitOrWoundProbability(7)).toBeCloseTo(1 / 6);
+  });
+});
+
+describe("saveProbability", () => {
+  it.each([
+    { save: 3, ap: 0, expected: 4 / 6 },
+    { save: 3, ap: 1, expected: 3 / 6 },
+    { save: 2, ap: 0, expected: 5 / 6 },
+    { save: 6, ap: 0, expected: 1 / 6 },
+    { save: 5, ap: 2, expected: 0 },
+    { save: 6, ap: 4, expected: 0 },
+  ])("save $save+ with AP $ap", ({ save, ap, expected }) => {
+    expect(saveProbability(save, ap)).toBeCloseTo(expected);
   });
 });
