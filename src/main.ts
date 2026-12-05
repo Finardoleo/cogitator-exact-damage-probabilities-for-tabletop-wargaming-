@@ -35,6 +35,14 @@ const fnpCheckbox = getInput("has-fnp");
 bindOptionalField(invulCheckbox, "invul", "invul-row");
 bindOptionalField(fnpCheckbox, "fnp", "fnp-row");
 
+const woundsInput = getInput("wounds");
+const remainingInput = getInput("wounds-remaining");
+
+woundsInput.addEventListener("input", () => {
+  remainingInput.max = woundsInput.value;
+  remainingInput.value = woundsInput.value; // começa com o modelo ileso
+});
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -51,9 +59,9 @@ form.addEventListener("submit", (event) => {
     save: readNumber("save"),
     invulnerable: invulCheckbox.checked ? readNumber("invul") : undefined,
     fnp: fnpCheckbox.checked ? readNumber("fnp") : undefined,
-    models: 1,
-    wounds: 1,
-    woundsRemaining: 1,
+    models: readNumber("models"),
+    wounds: readNumber("wounds"),
+    woundsRemaining: readNumber("wounds-remaining")
   };
 
   const averageAttacks = expectedUnsavedWounds(weapon, target);
