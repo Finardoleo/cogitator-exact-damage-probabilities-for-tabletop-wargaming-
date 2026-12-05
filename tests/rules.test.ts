@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hitOrWoundProbability, saveProbability } from "../src/engine/rules";
+import { hitOrWoundProbability, saveProbability, woundTarget } from "../src/engine/rules";
 
 describe("hitOrWoundProbability", () => {
   it.each([
@@ -31,5 +31,21 @@ describe("saveProbability", () => {
     { save: 6, ap: 4, expected: 0 },
   ])("save $save+ with AP $ap", ({ save, ap, expected }) => {
     expect(saveProbability(save, ap)).toBeCloseTo(expected);
+  });
+});
+
+describe("woundTarget", () => {
+  it.each([
+    { s: 8, t: 4, expected: 2 },
+    { s: 9, t: 4, expected: 2 },
+    { s: 5, t: 4, expected: 3 },
+    { s: 7, t: 4, expected: 3 },
+    { s: 4, t: 4, expected: 4 },
+    { s: 3, t: 4, expected: 5 },
+    { s: 3, t: 5, expected: 5 },
+    { s: 2, t: 4, expected: 6 },
+    { s: 1, t: 4, expected: 6 },
+  ])("S$s against T$t needs $expected+", ({ s, t, expected }) => {
+    expect(woundTarget(s, t)).toBe(expected);
   });
 });
