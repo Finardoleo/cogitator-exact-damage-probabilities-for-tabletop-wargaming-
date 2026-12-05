@@ -1,0 +1,16 @@
+import { hitOrWoundProbability, saveProbability, woundTarget } from "./rules";
+import type { Weapon, Target } from "./types";
+
+/**
+ * Probability of a single attack cause an unsaved wound.
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns A probability between 0 and 1 of the attack going through.
+ */
+export function unsavedWoundProbability(weapon: Weapon, target: Target): number{
+    const hit = hitOrWoundProbability(weapon.skill);
+    const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
+    const failedSave = 1 - saveProbability(target.save, weapon.ap);
+    return hit * wound * failedSave;
+}
