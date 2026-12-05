@@ -8,9 +8,20 @@ import type { Weapon, Target } from "./types";
  * @param target - Profile of the target.
  * @returns A probability between 0 and 1 of the attack going through.
  */
-export function unsavedWoundProbability(weapon: Weapon, target: Target): number{
+export function unsavedWoundProbability(weapon: Weapon, target: Target): number {
     const hit = hitOrWoundProbability(weapon.skill);
     const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
     const failedSave = 1 - saveProbability(target.save, weapon.ap);
     return hit * wound * failedSave;
+}
+
+/**
+ * Expected number of unsaved wounds from a complete attack sequence 
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns The average number of unsaved wounds (may not be an integer).
+ */
+export function expectedUnsavedWounds(weapon: Weapon, target: Target): number {
+    return weapon.attacks * unsavedWoundProbability(weapon, target);
 }

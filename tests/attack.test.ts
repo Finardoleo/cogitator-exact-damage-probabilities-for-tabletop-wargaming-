@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { unsavedWoundProbability } from "../src/engine/attack";
+import { unsavedWoundProbability, expectedUnsavedWounds } from "../src/engine/attack";
 
-const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1 };
+const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3 };
 
 describe("unsavedWoundProbability", () => {
@@ -20,5 +20,15 @@ describe("unsavedWoundProbability", () => {
   it("ignores the save when it is impossible", () => {
     const result = unsavedWoundProbability({ ...weapon, ap: 2 }, { ...target, save: 5 });
     expect(result).toBeCloseTo(1 / 3);
+  });
+});
+
+describe("expectedUnsavedWounds", () => {
+  it("multiplies the probability by the number of attacks", () => {
+    expect(expectedUnsavedWounds(weapon, target)).toBeCloseTo(10 / 6);
+  });
+
+  it("returns 0 when there are no attacks", () => {
+    expect(expectedUnsavedWounds({ ...weapon, attacks: 0 }, target)).toBe(0);
   });
 });
