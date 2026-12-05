@@ -62,3 +62,16 @@ export function unsavedWoundDistribution(weapon: Weapon, target: Target): number
 
     return dist; 
 }
+
+/**
+ * Determines the amount of attacks needed to kill a unit.
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns The number of attacks required to destroy the unit.
+ */
+export function attacksNeededToKill(weapon: Weapon, target: Target): number {
+    return Math.ceil(target.woundsRemaining / weapon.damage) 
+    + (target.models - 1) 
+    * Math.ceil(target.wounds / weapon.damage)
+}

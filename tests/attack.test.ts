@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { unsavedWoundProbability, expectedUnsavedWounds, expectedDamage, unsavedWoundDistribution } from "../src/engine/attack";
+import { unsavedWoundProbability, 
+  expectedUnsavedWounds, expectedDamage, 
+  unsavedWoundDistribution, attacksNeededToKill } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -71,4 +73,21 @@ describe("unsavedWoundDistribution", () => {
     expect(total).toBeCloseTo(1);
     expect(mean).toBeCloseTo(10 / 6);
   });
+});
+
+describe("attacksNeededToKill", () => {
+  it.each([
+    { models: 5, wounds: 2, woundsRemaining: 2, damage: 1, expected: 10 },
+    { models: 5, wounds: 2, woundsRemaining: 2, damage: 6, expected: 5 },
+    { models: 2, wounds: 3, woundsRemaining: 3, damage: 2, expected: 4 },
+    { models: 2, wounds: 3, woundsRemaining: 2, damage: 2, expected: 3 },
+    { models: 3, wounds: 4, woundsRemaining: 1, damage: 3, expected: 5 },
+    { models: 1, wounds: 10, woundsRemaining: 7, damage: 3, expected: 3 },
+  ])(
+    "$models models, $woundsRemaining/$wounds wounds, damage $damage",
+    ({ damage, expected, ...unit }) => {
+      const result = attacksNeededToKill({ ...weapon, damage }, { ...target, ...unit });
+      expect(result).toBe(expected);
+    },
+  );
 });

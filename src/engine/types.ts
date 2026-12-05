@@ -10,7 +10,7 @@ export interface Weapon {
 /** Defensive profile of the target */
 export interface Target {
   models: number;
-  wounds: number:
+  wounds: number;
   woundsRemaining: number; 
   toughness: number;
   save: number;    
