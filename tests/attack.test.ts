@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unsavedWoundProbability, expectedUnsavedWounds, expectedDamage, unsavedWoundDistribution } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
-const target = { toughness: 4, save: 3 };
+const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
 
 describe("unsavedWoundProbability", () => {
   it("combines hit, wound and failed save", () => {

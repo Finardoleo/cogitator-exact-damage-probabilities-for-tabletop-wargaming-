@@ -47,6 +47,9 @@ form.addEventListener("submit", (event) => {
     save: readNumber("save"),
     invulnerable: invulCheckbox.checked ? readNumber("invul") : undefined,
     fnp: fnpCheckbox.checked ? readNumber("fnp") : undefined,
+    models: 1,
+    wounds: 1,
+    woundsRemaining: 1,
   };
 
   const averageAttacks = expectedUnsavedWounds(weapon, target);
