@@ -4,6 +4,7 @@ export interface Weapon {
   skill: number;     
   strength: number;
   ap: number;        
+  damage: number;
 }
 
 /** Defensive profile of the target */
