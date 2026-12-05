@@ -17,6 +17,29 @@ export function unsavedWoundProbability(weapon: Weapon, target: Target): number 
 }
 
 /**
+ * Binomial distribution built one trial at a time.
+ *
+ * @param trials - Number of independent trials.
+ * @param p - Probability of success in each trial.
+ * @returns An array where index k holds the probability of exactly k successes.
+ */
+export function binomialDistribution(trials: number, p: number): number[] {
+
+    let dist = [1];
+
+    for (let i = 0; i < trials; i++) {
+        const next = new Array(dist.length + 1).fill(0);
+        for(let k = 0; k < dist.length; k++) {
+            next[k] += dist[k] * (1 - p);
+            next[k + 1] += dist[k] * p;
+        }
+        dist = next;
+    }
+
+    return dist; 
+}
+
+/**
  * Expected number of unsaved wounds from a complete attack sequence 
  * 
  * @param weapon - Profile of the attacking weapon.
@@ -49,18 +72,7 @@ export function expectedDamage(weapon: Weapon, target: Target): number {
  */
 export function unsavedWoundDistribution(weapon: Weapon, target: Target): number[] {
     const p = unsavedWoundProbability(weapon, target);
-    let dist = [1];
-
-    for (let i = 0; i < weapon.attacks; i++) {
-        const next = new Array(dist.length + 1).fill(0);
-        for(let k = 0; k < dist.length; k++) {
-            next[k] += dist[k] * (1 - p);
-            next[k + 1] += dist[k] * p;
-        }
-        dist = next;
-    }
-
-    return dist; 
+    return binomialDistribution(weapon.attacks, p);
 }
 
 /**

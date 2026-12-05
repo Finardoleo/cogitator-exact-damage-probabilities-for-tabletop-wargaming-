@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unsavedWoundProbability, 
+import { unsavedWoundProbability, binomialDistribution, 
   expectedUnsavedWounds, expectedDamage, 
   unsavedWoundDistribution, attacksNeededToKill,
   killProbability } from "../src/engine/attack";
@@ -33,6 +33,33 @@ describe("unsavedWoundProbability", () => {
   it("keeps the armour save when it is better", () => {
     const result = unsavedWoundProbability({ ...weapon, ap: 0 }, { ...target, invulnerable: 5 });
     expect(result).toBeCloseTo(1 / 9);
+  });
+});
+
+describe("binomialDistribution", () => {
+  it("returns certainty of 0 successes with no trials", () => {
+    expect(binomialDistribution(0, 0.5)).toEqual([1]);
+  });
+
+  it("matches a fair coin tossed twice", () => {
+    expect(binomialDistribution(2, 0.5)).toEqual([0.25, 0.5, 0.25]);
+  });
+
+  it("puts everything on 0 when success is impossible", () => {
+    expect(binomialDistribution(3, 0)).toEqual([1, 0, 0, 0]);
+  });
+
+  it("puts everything on the last index when success is certain", () => {
+    expect(binomialDistribution(3, 1)).toEqual([0, 0, 0, 1]);
+  });
+
+  it("sums to 1 and has mean trials * p", () => {
+    const dist = binomialDistribution(10, 1 / 6);
+    const total = dist.reduce((sum, p) => sum + p, 0);
+    const mean = dist.reduce((sum, p, k) => sum + p * k, 0);
+    expect(dist).toHaveLength(11);
+    expect(total).toBeCloseTo(1);
+    expect(mean).toBeCloseTo(10 / 6);
   });
 });
 
