@@ -42,7 +42,7 @@ form.addEventListener("submit", (event) => {
     attacks: readNumber("attacks"),
     skill: readNumber("skill"),
     strength: readNumber("strength"),
-    ap: readNumber("ap"),
+    ap: -readNumber("ap"),
     damage: readNumber("damage"),
   };
 
