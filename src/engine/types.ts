@@ -10,5 +10,6 @@ export interface Weapon {
 /** Defensive profile of the target */
 export interface Target {
   toughness: number;
-  save: number;      
+  save: number;    
+  invulnerable?: number;  
 }
