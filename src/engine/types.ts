@@ -12,4 +12,5 @@ export interface Target {
   toughness: number;
   save: number;    
   invulnerable?: number;  
+  fnp?: number;
 }
