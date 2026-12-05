@@ -6,12 +6,16 @@ function getInput(id: string): HTMLInputElement {
 }
 
 function readNumber(id: string): number {
-  return Number(getInput(id).value); 
+  return Number(getField(id).value);
+}
+
+function getField(id: string): HTMLInputElement | HTMLSelectElement {
+  return document.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
 }
 
 
 function bindOptionalField(checkbox: HTMLInputElement, inputId: string, rowId: string): void {
-const input = getInput(inputId);
+const input = getField(inputId);
 const row = document.querySelector<HTMLParagraphElement>(`#${rowId}`)!;
 
 const update = () => {

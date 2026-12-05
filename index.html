@@ -10,16 +10,49 @@
     <h1>Cogitator</h1>
     <form id="attack-form">
       <p><label>Attacks <input id="attacks" type="number" value="1" min="1" required></label></p>
-      <p><label>BS/WS <input id="skill" type="number" value="2" min="2" max="6" required></label></p>
+      <p><label>BS/WS (include modifiers such as cover)
+        <select id="skill">
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
+        </select>
+      </label></p>
       <p><label>Strength <input id="strength" type="number" value="1" min="1" required></label></p>
       <p><label>AP <input id="ap" type="number" value="0" min="0" required></label></p>
       <p><label>Damage <input id="damage" type="number" value="1" min="1" required></label></p>
       <p><label>Toughness <input id="toughness" type="number" value="1" min="1" required></label></p>
-      <p><label>Save <input id="save" type="number" value="2" min="2" max="7" required></label></p>
+      <p><label>Save
+        <select id="save">
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
+          <option value="7">7+</option>
+        </select>
+      </label></p>
       <p><label><input id="has-invul" type="checkbox"> Has invulnerable save</label></p>
-      <p id="invul-row" hidden><label>Invulnerable <input id="invul" type="number" value="2" min="2" max="6" required></label></p>
+      <p id="invul-row" hidden><label>Invulnerable
+        <select id="invul" disabled>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
+        </select>
+      </label></p>
       <p><label><input id="has-fnp" type="checkbox"> Has Feel No Pain</label></p>
-      <p id="fnp-row" hidden><label>Feel No Pain <input id="fnp" type="number" value="2" min="2" max="6" required disabled></label></p>
+      <p id="fnp-row" hidden><label>Feel No Pain
+        <select id="fnp" disabled>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
+        </select>
+      </label></p>
       <button type="submit">Calculate</button>
     </form>
     <p id="result"></p>
