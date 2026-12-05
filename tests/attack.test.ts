@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { unsavedWoundProbability, binomialDistribution, 
   expectedUnsavedWounds, expectedDamage, 
-  unsavedWoundDistribution, attacksNeededToKill,
-  killProbability } from "../src/engine/attack";
+  unsavedWoundDistribution, damageDistribution, 
+  attacksNeededToKill, killProbability } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -94,6 +94,21 @@ describe("unsavedWoundDistribution", () => {
     expect(dist[2]).toBeCloseTo(1 / 36);
   });
 
+  describe("damageDistribution", () => {
+  it("rolls Feel No Pain for each point of damage", () => {
+    const dist = damageDistribution(2, 5);
+    expect(dist[0]).toBeCloseTo(1 / 9);
+    expect(dist[1]).toBeCloseTo(4 / 9);
+    expect(dist[2]).toBeCloseTo(4 / 9);
+  });
+
+  it("handles a single point of damage", () => {
+    const dist = damageDistribution(1, 6);
+    expect(dist[0]).toBeCloseTo(1 / 6);
+    expect(dist[1]).toBeCloseTo(5 / 6);
+  });
+});
+
   it("sums to 1 and agrees with the expected value", () => {
     const dist = unsavedWoundDistribution(weapon, target);
     const total = dist.reduce((sum, p) => sum + p, 0);
@@ -136,4 +151,16 @@ describe("killProbability", () => {
     const unit = { ...target, models: 2, wounds: 3, woundsRemaining: 3 };
     expect(killProbability({ ...weapon, damage: 2 }, unit)).toBeCloseTo(0.0697, 4);
   });
+
+  it.each([
+    { attacks: 1, damage: 2, models: 1, wounds: 2, expected: 2 / 27 },
+    { attacks: 2, damage: 1, models: 1, wounds: 1, expected: 17 / 81 },
+    { attacks: 2, damage: 2, models: 2, wounds: 1, expected: 16 / 729 },
+  ])(
+    "with FNP: $attacks attacks, damage $damage, $models x $wounds wounds",
+    ({ attacks, damage, models, wounds, expected }) => {
+      const unit = { ...target, models, wounds, woundsRemaining: wounds, fnp: 5 };
+      expect(killProbability({ ...weapon, attacks, damage }, unit)).toBeCloseTo(expected);
+    },
+  );
 });
