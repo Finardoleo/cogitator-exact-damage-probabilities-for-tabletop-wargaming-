@@ -1,40 +1,55 @@
-import { expectedUnsavedWounds } from "./engine/attack";
+import { expectedUnsavedWounds, expectedDamage } from "./engine/attack";
 import type { Weapon, Target } from "./engine/types";
 
+function getInput(id: string): HTMLInputElement {
+  return document.querySelector<HTMLInputElement>(`#${id}`)!;
+}
+
 function readNumber(id: string): number {
-  const input = document.querySelector<HTMLInputElement>(`#${id}`)!;
-  return Number(input.value); // o campo entrega texto
+  return Number(getInput(id).value); 
+}
+
+
+function bindOptionalField(checkbox: HTMLInputElement, inputId: string, rowId: string): void {
+const input = getInput(inputId);
+const row = document.querySelector<HTMLParagraphElement>(`#${rowId}`)!;
+
+const update = () => {
+    row.hidden = !checkbox.checked;
+    input.disabled = !checkbox.checked;
+};
+
+  checkbox.addEventListener("change", update);
+  update(); 
 }
 
 const form = document.querySelector<HTMLFormElement>("#attack-form")!;
 const result = document.querySelector<HTMLParagraphElement>("#result")!;
+const invulCheckbox = getInput("has-invul");
+const fnpCheckbox = getInput("has-fnp");
 
-const invulCheckbox = document.querySelector<HTMLInputElement>("#has-invul")!;
-const invulRow = document.querySelector<HTMLParagraphElement>("#invul-row")!;
-
-invulCheckbox.addEventListener("change", () => {
-  invulRow.hidden = !invulCheckbox.checked;
-});
+bindOptionalField(invulCheckbox, "invul", "invul-row");
+bindOptionalField(fnpCheckbox, "fnp", "fnp-row");
 
 form.addEventListener("submit", (event) => {
-  event.preventDefault(); 
-
-  const hasInvul = document.querySelector<HTMLInputElement>("#has-invul")!.checked;
+  event.preventDefault();
 
   const weapon: Weapon = {
     attacks: readNumber("attacks"),
     skill: readNumber("skill"),
     strength: readNumber("strength"),
     ap: readNumber("ap"),
-    damage: 1
+    damage: readNumber("damage"),
   };
 
   const target: Target = {
     toughness: readNumber("toughness"),
     save: readNumber("save"),
-    invulnerable: hasInvul ? readNumber("invul") : undefined
+    invulnerable: invulCheckbox.checked ? readNumber("invul") : undefined,
+    fnp: fnpCheckbox.checked ? readNumber("fnp") : undefined,
   };
 
-  const averageWounds = expectedUnsavedWounds(weapon, target);
-  result.textContent = `Average: ${averageWounds.toFixed(2)}`;
+  const averageAttacks = expectedUnsavedWounds(weapon, target);
+  const averageDamage = expectedDamage(weapon, target);
+  result.textContent = `Attacks: ${averageAttacks.toFixed(2)} | Damage: ${averageDamage.toFixed(2)}`;
 });

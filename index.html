@@ -13,10 +13,13 @@
       <p><label>BS/WS <input id="skill" type="number" value="2" min="2" max="6" required></label></p>
       <p><label>Strength <input id="strength" type="number" value="1" min="1" required></label></p>
       <p><label>AP <input id="ap" type="number" value="0" min="0" required></label></p>
+      <p><label>Damage <input id="damage" type="number" value="1" min="1" required></label></p>
       <p><label>Toughness <input id="toughness" type="number" value="1" min="1" required></label></p>
       <p><label>Save <input id="save" type="number" value="2" min="2" max="7" required></label></p>
       <p><label><input id="has-invul" type="checkbox"> Has invulnerable save</label></p>
       <p id="invul-row" hidden><label>Invulnerable <input id="invul" type="number" value="2" min="2" max="6" required></label></p>
+      <p><label><input id="has-fnp" type="checkbox"> Has Feel No Pain</label></p>
+      <p id="fnp-row" hidden><label>Feel No Pain <input id="fnp" type="number" value="2" min="2" max="6" required disabled></label></p>
       <button type="submit">Calculate</button>
     </form>
     <p id="result"></p>

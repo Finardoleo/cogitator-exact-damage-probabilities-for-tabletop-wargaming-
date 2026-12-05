@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unsavedWoundProbability, expectedUnsavedWounds } from "../src/engine/attack";
+import { unsavedWoundProbability, expectedUnsavedWounds, expectedDamage } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3 };
@@ -40,5 +40,17 @@ describe("expectedUnsavedWounds", () => {
 
   it("returns 0 when there are no attacks", () => {
     expect(expectedUnsavedWounds({ ...weapon, attacks: 0 }, target)).toBe(0);
+  });
+});
+
+describe("expectedDamage", () => {
+  it.each([
+    { damage: 1, fnp: undefined, expected: 10 / 6 },
+    { damage: 3, fnp: undefined, expected: 5 },
+    { damage: 3, fnp: 5, expected: 10 / 3 },
+    { damage: 3, fnp: 6, expected: 25 / 6 },
+  ])("damage $damage, FNP $fnp", ({ damage, fnp, expected }) => {
+    const result = expectedDamage({ ...weapon, damage }, { ...target, fnp });
+    expect(result).toBeCloseTo(expected);
   });
 });
