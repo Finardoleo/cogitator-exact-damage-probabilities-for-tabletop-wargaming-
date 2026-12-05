@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unsavedWoundProbability, expectedUnsavedWounds, expectedDamage } from "../src/engine/attack";
+import { unsavedWoundProbability, expectedUnsavedWounds, expectedDamage, unsavedWoundDistribution } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3 };
@@ -52,5 +52,23 @@ describe("expectedDamage", () => {
   ])("damage $damage, FNP $fnp", ({ damage, fnp, expected }) => {
     const result = expectedDamage({ ...weapon, damage }, { ...target, fnp });
     expect(result).toBeCloseTo(expected);
+  });
+});
+
+describe("unsavedWoundDistribution", () => {
+  it("matches a hand-calculated case with 2 attacks", () => {
+    const dist = unsavedWoundDistribution({ ...weapon, attacks: 2 }, target);
+    expect(dist).toHaveLength(3);
+    expect(dist[0]).toBeCloseTo(25 / 36);
+    expect(dist[1]).toBeCloseTo(10 / 36);
+    expect(dist[2]).toBeCloseTo(1 / 36);
+  });
+
+  it("sums to 1 and agrees with the expected value", () => {
+    const dist = unsavedWoundDistribution(weapon, target);
+    const total = dist.reduce((sum, p) => sum + p, 0);
+    const mean = dist.reduce((sum, p, k) => sum + p * k, 0);
+    expect(total).toBeCloseTo(1);
+    expect(mean).toBeCloseTo(10 / 6);
   });
 });
