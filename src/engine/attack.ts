@@ -32,6 +32,19 @@ export function unsavedSustainedWoundProbability(weapon: Weapon, target: Target)
 }
 
 /**
+ * Probability that a critical hit with Lethal Hits results in an unsaved wound.
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns A probability between 0 and 1 of the attack going through.
+ */
+export function unsavedLethalWoundProbability(weapon: Weapon, target: Target): number {
+    let failedSave = 1 - saveProbability(target.save, weapon.ap);
+    if(target.invulnerable !== undefined) failedSave = Math.min(failedSave, 1 - saveProbability(target.invulnerable, 0));
+    return failedSave;
+}
+
+/**
  * Binomial distribution built one trial at a time.
  *
  * @param trials - Number of independent trials.
