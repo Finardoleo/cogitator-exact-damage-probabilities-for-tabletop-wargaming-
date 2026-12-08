@@ -62,7 +62,11 @@ export function binomialDistribution(trials: number, p: number): number[] {
  * @returns The average number of unsaved wounds (may not be an integer).
  */
 export function expectedUnsavedWounds(weapon: Weapon, target: Target): number {
-    return weapon.attacks * unsavedWoundProbability(weapon, target);
+    const regularWounds = weapon.attacks * unsavedWoundProbability(weapon, target);
+    let sustainedWounds = 0; 
+    if (weapon.sustained !== undefined) sustainedWounds = weapon.attacks * 1/6 * weapon.sustained * 
+                                    unsavedSustainedWoundProbability(weapon, target); 
+    return regularWounds + sustainedWounds;
 }
 
 /**

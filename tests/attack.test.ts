@@ -71,6 +71,9 @@ describe("expectedUnsavedWounds", () => {
   it("returns 0 when there are no attacks", () => {
     expect(expectedUnsavedWounds({ ...weapon, attacks: 0 }, target)).toBe(0);
   });
+    it("includes Sustained Hits", () => {
+    expect(expectedDamage({ ...weapon, damage: 3, sustained: 1 }, target)).toBeCloseTo(25 / 4);
+  });
 });
 
 describe("expectedDamage", () => {
@@ -82,6 +85,9 @@ describe("expectedDamage", () => {
   ])("damage $damage, FNP $fnp", ({ damage, fnp, expected }) => {
     const result = expectedDamage({ ...weapon, damage }, { ...target, fnp });
     expect(result).toBeCloseTo(expected);
+  });
+    it("includes Sustained Hits", () => {
+    expect(expectedDamage({ ...weapon, damage: 3, sustained: 1 }, target)).toBeCloseTo(25 / 4);
   });
 });
 
