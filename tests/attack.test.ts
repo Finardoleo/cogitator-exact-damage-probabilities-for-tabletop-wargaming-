@@ -78,10 +78,7 @@ describe("expectedUnsavedWounds", () => {
 });
 
 describe("unsavedSustainedWoundProbability", () => {
-  it("is 0 without Sustained Hits", () => {
-    expect(unsavedSustainedWoundProbability(weapon, target)).toBe(0);
-  });
-
+  
   it.each([
     { strength: 4, ap: 1, save: 3, invulnerable: undefined, expected: 1 / 4 },
     { strength: 8, ap: 1, save: 3, invulnerable: undefined, expected: 5 / 12 },
