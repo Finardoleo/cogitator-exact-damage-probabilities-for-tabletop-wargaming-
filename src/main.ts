@@ -31,9 +31,12 @@ const form = document.querySelector<HTMLFormElement>("#attack-form")!;
 const result = document.querySelector<HTMLParagraphElement>("#result")!;
 const invulCheckbox = getInput("has-invul");
 const fnpCheckbox = getInput("has-fnp");
+const lethalCheckbox = getInput("has-lethal");
+const sustainedCheckbox = getInput("has-sustained");
 
 bindOptionalField(invulCheckbox, "invul", "invul-row");
 bindOptionalField(fnpCheckbox, "fnp", "fnp-row");
+bindOptionalField(sustainedCheckbox, "sustained", "sustained-row");
 
 const woundsInput = getInput("wounds");
 const remainingInput = getInput("wounds-remaining");
@@ -52,6 +55,8 @@ form.addEventListener("submit", (event) => {
     strength: readNumber("strength"),
     ap: -readNumber("ap"),
     damage: readNumber("damage"),
+    lethal: lethalCheckbox.checked,
+    sustained: sustainedCheckbox.checked ? readNumber("sustained") : undefined,
   };
 
   const target: Target = {
