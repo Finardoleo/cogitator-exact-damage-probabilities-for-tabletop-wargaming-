@@ -5,6 +5,8 @@ export interface Weapon {
   strength: number;
   ap: number;        
   damage: number;
+  sustained?: number;
+  lethal?: boolean; 
 }
 
 /** Defensive profile of the target */
