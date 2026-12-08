@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unsavedWoundProbability, binomialDistribution, 
   expectedUnsavedWounds, expectedDamage, 
   unsavedWoundDistribution, damageDistribution, 
-  attacksNeededToKill, killProbability } from "../src/engine/attack";
+  attacksNeededToKill, killProbability, unsavedSustainedWoundProbability } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -163,4 +163,34 @@ describe("killProbability", () => {
       expect(killProbability({ ...weapon, attacks, damage }, unit)).toBeCloseTo(expected);
     },
   );
+});
+
+describe("unsavedSustainedWoundProbability", () => {
+  it("is 0 without Sustained Hits", () => {
+    expect(unsavedSustainedWoundProbability(weapon, target)).toBe(0);
+  });
+
+  it.each([
+    { strength: 4, ap: 1, save: 3, invulnerable: undefined, expected: 1 / 4 },
+    { strength: 8, ap: 1, save: 3, invulnerable: undefined, expected: 5 / 12 },
+    { strength: 4, ap: 0, save: 3, invulnerable: undefined, expected: 1 / 6 },
+    { strength: 4, ap: 2, save: 5, invulnerable: undefined, expected: 1 / 2 },
+    { strength: 4, ap: 3, save: 3, invulnerable: 4, expected: 1 / 4 },
+    { strength: 4, ap: 0, save: 3, invulnerable: 5, expected: 1 / 6 },
+  ])(
+    "S$strength, AP $ap, save $save+, invulnerable $invulnerable",
+    ({ strength, ap, save, invulnerable, expected }) => {
+      const result = unsavedSustainedWoundProbability(
+        { ...weapon, strength, ap, sustained: 1 },
+        { ...target, save, invulnerable },
+      );
+      expect(result).toBeCloseTo(expected);
+    },
+  );
+
+  it("does not depend on the value of X or on the hit roll", () => {
+    const base = unsavedSustainedWoundProbability({ ...weapon, sustained: 1 }, target);
+    expect(unsavedSustainedWoundProbability({ ...weapon, sustained: 3 }, target)).toBeCloseTo(base);
+    expect(unsavedSustainedWoundProbability({ ...weapon, skill: 6, sustained: 1 }, target)).toBeCloseTo(base);
+  });
 });

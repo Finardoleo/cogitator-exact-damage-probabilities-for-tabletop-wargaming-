@@ -17,6 +17,21 @@ export function unsavedWoundProbability(weapon: Weapon, target: Target): number 
 }
 
 /**
+ * Probability of attacks caused by a sustained hit cause an unsaved wound.
+ * 
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns A probability between 0 and 1 of the attack going through.
+ */
+export function unsavedSustainedWoundProbability(weapon: Weapon, target: Target): number {
+    if (weapon.sustained === undefined) return 0;
+    const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
+    let failedSave = 1 - saveProbability(target.save, weapon.ap);
+    if(target.invulnerable !== undefined) failedSave = Math.min(failedSave, 1 - saveProbability(target.invulnerable, 0));
+    return wound * failedSave;
+}
+
+/**
  * Binomial distribution built one trial at a time.
  *
  * @param trials - Number of independent trials.
