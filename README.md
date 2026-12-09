@@ -10,15 +10,16 @@ Enter an attacking weapon and a defending target to get the expected number of u
 - Strength vs. Toughness wound table
 - Armour saves modified by Armour Penetration
 - Optional invulnerable save (the better save for the defender is used automatically)
+- Expected damage
+- Feel No Pain
+- Probability distribution and models destroyed
+- Lethal Hits and Sustained Hits
 
 ### Planned
 
-- Expected damage
 - Benefit of cover
-- Feel No Pain
-- Lethal Hits, Sustained Hits and Devastating Wounds
+- Devastating Wounds
 - Random attacks and damage (D3, D6)
-- Probability distribution and models destroyed
 
 ## Getting started
 
