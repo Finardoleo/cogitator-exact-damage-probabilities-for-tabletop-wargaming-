@@ -76,11 +76,16 @@ export function binomialDistribution(trials: number, p: number): number[] {
 export function expectedUnsavedWounds(weapon: Weapon, target: Target): number {
     const regularWounds = weapon.attacks * unsavedWoundProbability(weapon, target);
     let sustainedWounds = 0; 
+    let lethalWounds = 0;
     if (weapon.sustained !== undefined) sustainedWounds = weapon.attacks * 1/6 * weapon.sustained * 
                                     unsavedSustainedWoundProbability(weapon, target); 
-    return regularWounds + sustainedWounds;
+    if (weapon.lethal) {
+        const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
+        lethalWounds = weapon.attacks * 1/6 * unsavedLethalWoundProbability(weapon, target) * (1 - wound);
+    }
+    return regularWounds + sustainedWounds + lethalWounds;
 }
-
+    
 /**
  * Expected amount of damage dealt to target unit.
  * 

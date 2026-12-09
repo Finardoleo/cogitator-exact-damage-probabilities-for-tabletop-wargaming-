@@ -75,6 +75,25 @@ describe("expectedUnsavedWounds", () => {
     it("includes Sustained Hits", () => {
     expect(expectedDamage({ ...weapon, damage: 3, sustained: 1 }, target)).toBeCloseTo(25 / 4);
   });
+
+  it.each([
+    { strength: 4, expected: 25 / 12 },
+    { strength: 8, expected: 35 / 12 },
+  ])("adds Lethal Hits at S$strength", ({ strength, expected }) => {
+    expect(expectedUnsavedWounds({ ...weapon, strength, lethal: true }, target)).toBeCloseTo(expected);
+  });
+
+  it("ignores Lethal Hits when it is false", () => {
+    expect(expectedUnsavedWounds({ ...weapon, lethal: false }, target)).toBeCloseTo(10 / 6);
+  });
+
+  it("works with Lethal Hits when only a 6 hits", () => {
+    expect(expectedUnsavedWounds({ ...weapon, skill: 6, lethal: true }, target)).toBeCloseTo(5 / 6);
+  });
+
+  it("combines Lethal Hits and Sustained Hits", () => {
+    expect(expectedUnsavedWounds({ ...weapon, lethal: true, sustained: 1 }, target)).toBeCloseTo(5 / 2);
+  });
 });
 
 describe("unsavedSustainedWoundProbability", () => {
