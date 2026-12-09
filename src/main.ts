@@ -33,6 +33,7 @@ const invulCheckbox = getInput("has-invul");
 const fnpCheckbox = getInput("has-fnp");
 const lethalCheckbox = getInput("has-lethal");
 const sustainedCheckbox = getInput("has-sustained");
+const coverCheckbox = getInput("has-cover");
 
 bindOptionalField(invulCheckbox, "invul", "invul-row");
 bindOptionalField(fnpCheckbox, "fnp", "fnp-row");
@@ -51,7 +52,7 @@ form.addEventListener("submit", (event) => {
 
   const weapon: Weapon = {
     attacks: readNumber("attacks"),
-    skill: readNumber("skill"),
+    skill: readNumber("skill") + (coverCheckbox.checked ? 1 : 0),
     strength: readNumber("strength"),
     ap: -readNumber("ap"),
     damage: readNumber("damage"),

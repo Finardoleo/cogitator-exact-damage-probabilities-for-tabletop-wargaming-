@@ -238,3 +238,43 @@ describe("killProbability", () => {
   );
 });
 
+describe("hit rolls worsened by benefit of cover", () => {
+  const oneModel = { ...target, models: 1, wounds: 1, woundsRemaining: 1 };
+
+  it("a 4+ shooter hits half the time", () => {
+    expect(expectedUnsavedWounds({ ...weapon, skill: 4 }, target)).toBeCloseTo(5 / 4);
+  });
+
+  it("keeps Sustained Hits on an unmodified 6", () => {
+    expect(expectedUnsavedWounds({ ...weapon, skill: 4, sustained: 1 }, target)).toBeCloseTo(5 / 3);
+  });
+
+  it("keeps Lethal Hits on an unmodified 6", () => {
+    const result = expectedUnsavedWounds({ ...weapon, skill: 4, strength: 8, lethal: true }, target);
+    expect(result).toBeCloseTo(20 / 9);
+  });
+
+  it.each([
+    { label: "no special rules", rules: {} },
+    { label: "Sustained Hits 1", rules: { sustained: 1 } },
+    { label: "Lethal Hits", rules: { lethal: true } },
+  ])("a 7+ hit roll behaves like 6+ ($label)", ({ rules }) => {
+    const worse = expectedUnsavedWounds({ ...weapon, skill: 7, ...rules }, target);
+    const limit = expectedUnsavedWounds({ ...weapon, skill: 6, ...rules }, target);
+    expect(worse).toBeCloseTo(limit);
+  });
+
+  it("a 7+ hit roll gives the same distribution as 6+", () => {
+    const rules = { sustained: 1, lethal: true };
+    const worse = unsavedWoundDistribution({ ...weapon, skill: 7, ...rules }, target);
+    const limit = unsavedWoundDistribution({ ...weapon, skill: 6, ...rules }, target);
+    expect(worse).toHaveLength(limit.length);
+    limit.forEach((p, k) => expect(worse[k]).toBeCloseTo(p));
+  });
+
+  it("lowers the chance of destroying the unit", () => {
+    const result = killProbability({ ...weapon, attacks: 2, skill: 4 }, oneModel);
+    expect(result).toBeCloseTo(15 / 64);
+  });
+});
+
