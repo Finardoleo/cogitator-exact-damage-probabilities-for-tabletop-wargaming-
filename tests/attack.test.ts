@@ -3,7 +3,7 @@ import { unsavedWoundProbability, binomialDistribution,
   expectedUnsavedWounds, expectedDamage, 
   unsavedWoundDistribution, damageDistribution, 
   attacksNeededToKill, killProbability, unsavedWoundPerHitProbability,
-  unsavedLethalWoundProbability } from "../src/engine/attack";
+  unsavedLethalWoundProbability,convolve } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -275,6 +275,21 @@ describe("hit rolls worsened by benefit of cover", () => {
   it("lowers the chance of destroying the unit", () => {
     const result = killProbability({ ...weapon, attacks: 2, skill: 4 }, oneModel);
     expect(result).toBeCloseTo(15 / 64);
+  });
+});
+
+describe("convolve", () => {
+  it("adds two coin tosses", () => {
+    expect(convolve([0.5, 0.5], [0.5, 0.5])).toEqual([0.25, 0.5, 0.25]);
+  });
+
+  it("keeps a distribution when combined with a certain zero", () => {
+    expect(convolve([1], [0.2, 0.8])).toEqual([0.2, 0.8]);
+  });
+
+  it("handles lists of different sizes", () => {
+    const result = convolve([0.5, 0.5], [0.7, 0.2, 0.1]);
+    [0.35, 0.45, 0.15, 0.05].forEach((p, k) => expect(result[k]).toBeCloseTo(p));
   });
 });
 

@@ -74,8 +74,13 @@ export function binomialDistribution(trials: number, p: number): number[] {
  * @returns An array where index n holds the probability that the two quantities add up to n.
  */
 export function convolve(a: number[], b: number[]): number[] {
-  const result = new Array(a.length + b.length - 1).fill(0);
-  return result;
+    const result = new Array(a.length + b.length - 1).fill(0);
+    for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < b.length; j++) {
+            result[i + j] += a[i] * b[j];
+        }
+    }
+    return result;
 }
 
 /**
