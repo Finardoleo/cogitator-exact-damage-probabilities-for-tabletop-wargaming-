@@ -17,13 +17,13 @@ export function unsavedWoundProbability(weapon: Weapon, target: Target): number 
 }
 
 /**
- * Probability of an extra attack caused by a sustained hit to result in an unsaved wound.
+ * Probability that a hit that rolls to wound results in an unsaved wound.
  * 
  * @param weapon - Profile of the attacking weapon.
  * @param target - Profile of the target.
  * @returns A probability between 0 and 1 of the attack going through.
  */
-export function unsavedSustainedWoundProbability(weapon: Weapon, target: Target): number {
+export function unsavedWoundPerHitProbability(weapon: Weapon, target: Target): number {
     const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
     let failedSave = 1 - saveProbability(target.save, weapon.ap);
     if(target.invulnerable !== undefined) failedSave = Math.min(failedSave, 1 - saveProbability(target.invulnerable, 0));
@@ -78,7 +78,7 @@ export function expectedUnsavedWounds(weapon: Weapon, target: Target): number {
     let sustainedWounds = 0; 
     let lethalWounds = 0;
     if (weapon.sustained !== undefined) sustainedWounds = weapon.attacks * 1/6 * weapon.sustained * 
-                                    unsavedSustainedWoundProbability(weapon, target); 
+                                    unsavedWoundPerHitProbability(weapon, target); 
     if (weapon.lethal) {
         const wound = hitOrWoundProbability(woundTarget(weapon.strength, target.toughness));
         lethalWounds = weapon.attacks * 1/6 * unsavedLethalWoundProbability(weapon, target) * (1 - wound);
