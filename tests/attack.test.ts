@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unsavedWoundProbability, binomialDistribution, 
   expectedUnsavedWounds, expectedDamage, 
   unsavedWoundDistribution, damageDistribution, 
-  attacksNeededToKill, killProbability, unsavedSustainedWoundProbability,
+  attacksNeededToKill, killProbability, unsavedWoundPerHitProbability,
   unsavedLethalWoundProbability } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
@@ -108,7 +108,7 @@ describe("unsavedSustainedWoundProbability", () => {
   ])(
     "S$strength, AP $ap, save $save+, invulnerable $invulnerable",
     ({ strength, ap, save, invulnerable, expected }) => {
-      const result = unsavedSustainedWoundProbability(
+      const result = unsavedWoundPerHitProbability(
         { ...weapon, strength, ap, sustained: 1 },
         { ...target, save, invulnerable },
       );
@@ -117,9 +117,9 @@ describe("unsavedSustainedWoundProbability", () => {
   );
 
   it("does not depend on the value of X or on the hit roll", () => {
-    const base = unsavedSustainedWoundProbability({ ...weapon, sustained: 1 }, target);
-    expect(unsavedSustainedWoundProbability({ ...weapon, sustained: 3 }, target)).toBeCloseTo(base);
-    expect(unsavedSustainedWoundProbability({ ...weapon, skill: 6, sustained: 1 }, target)).toBeCloseTo(base);
+    const base = unsavedWoundPerHitProbability({ ...weapon, sustained: 1 }, target);
+    expect(unsavedWoundPerHitProbability({ ...weapon, sustained: 3 }, target)).toBeCloseTo(base);
+    expect(unsavedWoundPerHitProbability({ ...weapon, skill: 6, sustained: 1 }, target)).toBeCloseTo(base);
   });
 });
 
