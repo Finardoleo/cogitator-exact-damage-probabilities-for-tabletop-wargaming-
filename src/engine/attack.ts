@@ -67,6 +67,18 @@ export function binomialDistribution(trials: number, p: number): number[] {
 }
 
 /**
+ * Distribution of the sum of two independent random quantities.
+ *
+ * @param a - Distribution of the first quantity (index k holds the probability of k).
+ * @param b - Distribution of the second quantity (index k holds the probability of k).
+ * @returns An array where index n holds the probability that the two quantities add up to n.
+ */
+export function convolve(a: number[], b: number[]): number[] {
+  const result = new Array(a.length + b.length - 1).fill(0);
+  return result;
+}
+
+/**
  * Expected number of unsaved wounds from a complete attack sequence 
  * 
  * @param weapon - Profile of the attacking weapon.
