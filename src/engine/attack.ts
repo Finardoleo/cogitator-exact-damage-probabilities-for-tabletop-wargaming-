@@ -117,15 +117,20 @@ export function expectedDamage(weapon: Weapon, target: Target): number {
 }
 
 /**
- * Probability distribution of the number of successful attacks.
+ * Probability distribution of the number of unsaved wounds from a complete attack sequence,
+ * including now the extra hits of Sustained Hits and the auto-wounds of Lethal Hits.
  *
  * @param weapon - Profile of the attacking weapon.
  * @param target - Profile of the target.
- * @returns An array where index k holds the probability of exactly k attacks succeeding.
+ * @returns An array where index k holds the probability of exactly k unsaved wounds.
  */
 export function unsavedWoundDistribution(weapon: Weapon, target: Target): number[] {
-    const p = unsavedWoundProbability(weapon, target);
-    return binomialDistribution(weapon.attacks, p);
+    const perAttack = unsavedWoundsPerAttackDistribution(weapon, target);
+    let dist = [1];
+    for (let i = 0; i < weapon.attacks; i++) {
+        dist = convolve(dist, perAttack);
+    }
+    return dist;
 }
 
 /**

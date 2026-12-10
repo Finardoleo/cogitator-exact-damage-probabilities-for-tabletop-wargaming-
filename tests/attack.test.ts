@@ -309,3 +309,33 @@ describe("unsavedWoundsPerAttackDistribution", () => {
     expected.forEach((p, k) => expect(dist[k]).toBeCloseTo(p));
   });
 });
+
+describe("unsavedWoundDistribution agrees with expectedUnsavedWounds", () => {
+  it.each([
+    { label: "no special rules", rules: {} },
+    { label: "Sustained Hits 2", rules: { sustained: 2 } },
+    { label: "Lethal Hits", rules: { lethal: true } },
+    { label: "Lethal Hits and Sustained Hits 1", rules: { lethal: true, sustained: 1 } },
+  ])("$label", ({ rules }) => {
+    const w = { ...weapon, ...rules };
+    const dist = unsavedWoundDistribution(w, target);
+    const total = dist.reduce((sum, p) => sum + p, 0);
+    const mean = dist.reduce((sum, p, k) => sum + p * k, 0);
+    expect(total).toBeCloseTo(1);
+    expect(mean).toBeCloseTo(expectedUnsavedWounds(w, target));
+  });
+});
+
+describe("killProbability without FNP, with Sustained Hits and Lethal Hits", () => {
+  const twoAttacks = { ...weapon, attacks: 2, damage: 1 };
+  const oneModel = { ...target, models: 1, wounds: 1, woundsRemaining: 1 };
+
+  it.each([
+    { label: "Sustained Hits 1", rules: { sustained: 1 }, models: 1, expected: 3287 / 9216 },
+    { label: "Sustained Hits 1, two models", rules: { sustained: 1 }, models: 2, expected: 515 / 9216 },
+    { label: "Lethal Hits", rules: { lethal: true }, models: 1, expected: 215 / 576 },
+  ])("$label", ({ rules, models, expected }) => {
+    const result = killProbability({ ...twoAttacks, ...rules }, { ...oneModel, models });
+    expect(result).toBeCloseTo(expected);
+  });
+});
