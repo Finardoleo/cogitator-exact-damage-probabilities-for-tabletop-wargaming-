@@ -3,7 +3,7 @@ import { unsavedWoundProbability, binomialDistribution,
   expectedUnsavedWounds, expectedDamage, 
   unsavedWoundDistribution, damageDistribution, 
   attacksNeededToKill, killProbability, unsavedWoundPerHitProbability,
-  unsavedLethalWoundProbability,convolve } from "../src/engine/attack";
+  unsavedLethalWoundProbability,convolve, unsavedWoundsPerAttackDistribution } from "../src/engine/attack";
 
 const weapon = { attacks: 10, skill: 3, strength: 4, ap: 1, damage: 1};
 const target = { toughness: 4, save: 3, models: 5, wounds: 2, woundsRemaining: 2 };
@@ -293,3 +293,19 @@ describe("convolve", () => {
   });
 });
 
+describe("unsavedWoundsPerAttackDistribution", () => {
+  it.each([
+    { label: "no special rules", rules: {}, expected: [5 / 6, 1 / 6] },
+    { label: "Sustained Hits 1", rules: { sustained: 1 }, expected: [77 / 96, 18 / 96, 1 / 96] },
+    { label: "Lethal Hits", rules: { lethal: true }, expected: [19 / 24, 5 / 24] },
+    {
+      label: "Lethal Hits and Sustained Hits 1",
+      rules: { lethal: true, sustained: 1 },
+      expected: [37 / 48, 10 / 48, 1 / 48],
+    },
+  ])("$label", ({ rules, expected }) => {
+    const dist = unsavedWoundsPerAttackDistribution({ ...weapon, ...rules }, target);
+    expect(dist).toHaveLength(expected.length);
+    expected.forEach((p, k) => expect(dist[k]).toBeCloseTo(p));
+  });
+});

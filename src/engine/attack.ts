@@ -129,6 +129,36 @@ export function unsavedWoundDistribution(weapon: Weapon, target: Target): number
 }
 
 /**
+ * Probability distribution of the unsaved wounds caused by a single attack,
+ * including the extra hits of Sustained Hits and the auto-wound of Lethal Hits.
+ *
+ * @param weapon - Profile of the attacking weapon.
+ * @param target - Profile of the target.
+ * @returns An array where index k holds the probability of exactly k unsaved wounds.
+ */
+export function unsavedWoundsPerAttackDistribution(weapon: Weapon, target: Target): number[] {
+    const hit = hitOrWoundProbability(weapon.skill);
+    const crit = 1 / 6;
+    const q = unsavedWoundPerHitProbability(weapon, target);
+    const r = weapon.lethal ? unsavedLethalWoundProbability(weapon, target) : q;
+    const extra = binomialDistribution(weapon.sustained ?? 0, q);
+
+    const miss = [1];
+    const normal = [1 - q, q];
+    const critical = convolve([1 - r, r], extra);
+
+    const result = new Array(critical.length).fill(0);
+    result[0] += (1 - hit) * miss[0];
+        for (let k = 0; k < normal.length; k++) {
+        result[k] += (hit - crit) * normal[k];
+    }
+    for (let k = 0; k < critical.length; k++) {
+        result[k] += crit * critical[k];
+    }
+    return result;
+}
+
+/**
  * Probability distribution of the damage that gets through FNP
  * per successful attack.
  *
