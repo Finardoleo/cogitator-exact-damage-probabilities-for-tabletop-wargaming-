@@ -339,3 +339,18 @@ describe("killProbability without FNP, with Sustained Hits and Lethal Hits", () 
     expect(result).toBeCloseTo(expected);
   });
 });
+
+describe("killProbability with FNP, Sustained Hits and Lethal Hits", () => {
+  const twoAttacks = { ...weapon, attacks: 2, damage: 1 };
+  const oneModel = { ...target, models: 1, wounds: 1, woundsRemaining: 1, fnp: 5 };
+
+  it("with Sustained Hits", () => {
+    const result = killProbability({ ...twoAttacks, sustained: 1 }, oneModel);
+    expect(result).toBeCloseTo(11687 / 46656);
+  });
+
+  it("with Lethal Hits", () => {
+    const result = killProbability({ ...twoAttacks, lethal: true }, oneModel);
+    expect(result).toBeCloseTo(335 / 1296);
+  });
+});

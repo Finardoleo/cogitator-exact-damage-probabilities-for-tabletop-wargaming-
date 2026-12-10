@@ -189,15 +189,15 @@ export function attacksNeededToKill(weapon: Weapon, target: Target): number {
 }
 
 /**
- * Determines the chances of wiping out the target unit.
- * It does not account for FNP.
- * 
+ * Determines the chances of wiping out the target unit,
+ * accounting for Feel No Pain, Sustained Hits and Lethal Hits.
+ *
  * @param weapon - Profile of the attacking weapon.
  * @param target - Profile of the target.
  * @returns A probability between 0 and 1 of destroying the target unit.
  */
-export function killProbability(weapon: Weapon, target:Target): number {
-    if (target.fnp === undefined) {  
+export function killProbability(weapon: Weapon, target: Target): number {
+    if (target.fnp === undefined) {
         let killingProbability = 0;
         const attacksNeeded = attacksNeededToKill(weapon, target);
         const woundDistribution = unsavedWoundDistribution(weapon, target).slice(attacksNeeded);
@@ -207,30 +207,29 @@ export function killProbability(weapon: Weapon, target:Target): number {
         return killingProbability;
     }
 
-    const p = unsavedWoundProbability(weapon, target);
+    const unsavedWounds = unsavedWoundDistribution(weapon, target);
     const damage = damageDistribution(weapon.damage, target.fnp);
     const total = (target.models - 1) * target.wounds + target.woundsRemaining;
 
     let state = new Array(total + 1).fill(0);
-    state[total] = 1; 
+    state[total] = 1;
+    let killing = 0; // com 0 ferimentos, a unidade continua viva
 
-    for (let i = 0; i < weapon.attacks; i++) {
-    const next = new Array(total + 1).fill(0);  
-    next[0] = state[0];
+    for (let k = 1; k < unsavedWounds.length; k++) {
+        const next = new Array(total + 1).fill(0);
+        next[0] = state[0];
 
-    for (let t = 1; t <= total; t++) {
-        const current = ((t - 1) % target.wounds) + 1;
+        for (let t = 1; t <= total; t++) {
+            const current = ((t - 1) % target.wounds) + 1;
 
-        next[t] += state[t] * (1 - p);             
-
-        for (let d = 0; d < damage.length; d++) {
-        const lost = Math.min(d, current);
-        next[t - lost] += state[t] * p * damage[d];
+            for (let d = 0; d < damage.length; d++) {
+                const lost = Math.min(d, current);
+                next[t - lost] += state[t] * damage[d];
+            }
         }
-    }
-    state = next;                                
+        state = next;
+        killing += unsavedWounds[k] * state[0];
     }
 
-    return state[0]; 
+    return killing;
 }
-
