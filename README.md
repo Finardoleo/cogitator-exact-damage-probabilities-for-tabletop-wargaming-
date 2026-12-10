@@ -14,10 +14,10 @@ Enter an attacking weapon and a defending target to get the expected number of u
 - Feel No Pain
 - Probability distribution and models destroyed
 - Lethal Hits and Sustained Hits
+- Benefit of cover
 
 ### Planned
 
-- Benefit of cover
 - Devastating Wounds
 - Random attacks and damage (D3, D6)
 
